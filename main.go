@@ -18,7 +18,12 @@ func main() {
 	e.Use(middleware.RequestLogger())
 
 	e.GET("/", func(c *echo.Context) error {
-		return c.String(http.StatusOK, "Hello, World!")
+		hostname, err := os.Hostname()
+		if err != nil {
+			hostname = "unknown"
+		}
+
+		return c.String(http.StatusOK, "Hello, World from: "+hostname)
 	})
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -38,6 +43,7 @@ func main() {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
+	e.Logger.Info("Shutting down")
 	if err := s.Shutdown(ctx); err != nil {
 		e.Logger.Error("failed to stop server", "error", err)
 	}
