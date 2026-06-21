@@ -17,6 +17,8 @@ func main() {
 	e := echo.New()
 	e.Use(middleware.RequestLogger())
 
+	env := ReadAppENVs(e.Logger)
+
 	e.GET("/", func(c *echo.Context) error {
 		hostname, err := os.Hostname()
 		if err != nil {
@@ -24,6 +26,11 @@ func main() {
 		}
 
 		return c.String(http.StatusOK, "Hello, World from: "+hostname)
+	})
+
+	// just simple end point to expose the environment variables
+	e.GET("/env", func(c *echo.Context) error {
+		return c.JSON(http.StatusOK, env) //don't send all if it contains secrets
 	})
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
