@@ -11,6 +11,7 @@ import (
 type AppENV struct {
 	Env              string `env:"ENV,notEmpty"`
 	ConnectionString string `env:"CONNECTION_STR,notEmpty"`
+	DbPass           string `env:"DB_PASS,notEmpty"`
 }
 
 func ReadAppENVs(log *slog.Logger) AppENV {
